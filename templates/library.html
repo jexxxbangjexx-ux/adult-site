@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <h2 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 2rem;">Koleksi Saya</h2>
+
+    <h3 style="margin-bottom: 1rem; color: var(--primary);">Riwayat Tontonan</h3>
+    <div class="grid" style="margin-bottom: 3rem;">
+        {% for h in history %}
+        <a href="/watch/{{ h.post.id }}" class="card">
+            <div class="card-img-wrapper">
+                <img src="{{ h.post.thumbnail_url or 'https://via.placeholder.com/400x250/100D16/FF1478?text=18%2B' }}" class="card-img">
+            </div>
+            <div class="card-body">
+                <div class="card-title">{{ h.post.title }}</div>
+                <div class="card-meta"><span>{{ h.watched_at.strftime('%d %b %Y') }}</span></div>
+            </div>
+        </a>
+        {% else %}
+        <p style="color: var(--text-muted);">Belum ada riwayat tontonan.</p>
+        {% endfor %}
+    </div>
+
+    <h3 style="margin-bottom: 1rem; color: var(--primary);">Favorit Saya</h3>
+    <div class="grid">
+        {% for f in favorites %}
+        <a href="/watch/{{ f.post.id }}" class="card">
+            <div class="card-img-wrapper">
+                <img src="{{ f.post.thumbnail_url or 'https://via.placeholder.com/400x250/100D16/FF1478?text=18%2B' }}" class="card-img">
+            </div>
+            <div class="card-body">
+                <div class="card-title">{{ f.post.title }}</div>
+            </div>
+        </a>
+        {% else %}
+        <p style="color: var(--text-muted);">Belum ada video favorit.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

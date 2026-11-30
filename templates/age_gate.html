@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="gate-container">
+    <div class="gate-box">
+        <h1>Akses Terbatas</h1>
+        <p>Platform ini berisi konten premium yang ditujukan hanya untuk audiens dewasa. Dengan masuk, Anda mengonfirmasi bahwa Anda telah cukup umur sesuai hukum yang berlaku.</p>
+        <form method="POST" action="/verify-age">
+            <input type="hidden" name="confirm" value="yes">
+            <button type="submit" class="btn" style="width: auto; padding: 1rem 3rem;">Konfirmasi & Masuk</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

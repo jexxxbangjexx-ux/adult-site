@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; height: 75vh;">
+    <!-- Header Chat -->
+    <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface-hover); display: flex; align-items: center; gap: 0.5rem;">
+        <div style="width: 10px; height: 10px; background: #2ecc71; border-radius: 50%;"></div>
+        <h3 style="margin: 0; font-size: 1.1rem; color: var(--text);">Live Chat</h3>
+    </div>
+
+    <!-- Area Pesan -->
+    <div id="chat-box" style="flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem;">
+        {% for msg in messages %}
+        <div style="display: flex; flex-direction: column; align-items: {% if msg.user_id == session.get('user_id') %}flex-end{% else %}flex-start{% endif %};">
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.2rem;">
+                {{ msg.user.username }} {% if msg.user.is_admin %}<span style="color: var(--primary); font-weight: bold;">(Admin)</span>{% endif %} • {{ msg.created_at.strftime('%H:%M') }}
+            </span>
+            <div style="background: {% if msg.user_id == session.get('user_id') %}var(--primary){% else %}var(--surface-hover){% endif %}; color: {% if msg.user_id == session.get('user_id') %}#fff{% else %}var(--text){% endif %}; padding: 0.8rem 1.2rem; border-radius: 12px; max-width: 75%; word-wrap: break-word;">
+                {{ msg.content }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Input Chat -->
+    <div style="padding: 1rem; border-top: 1px solid var(--border); background: var(--surface);">
+        <form id="chat-form" style="display: flex; gap: 0.5rem;">
+            <input type="text" id="message-input" class="form-control" placeholder="Ketik pesan..." autocomplete="off" style="flex: 1;">
+            <button type="submit" class="btn" style="width: auto; padding: 0 1.5rem;">Kirim</button>
+        </form>
+    </div>
+</div>
+
+<!-- Socket.IO Script -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const socket = io();
+    const chatBox = document.getElementById('chat-box');
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('message-input');
+    const currentUsername = "{{ session.get('username') }}";
+    const isAdmin = "{{ session.get('is_admin') }}" === "True";
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (input.value.trim() !== '') {
+            socket.emit('send_message', { message: input.value });
+            input.value = '';
+        }
+    });
+
+    socket.on('receive_message', (data) => {
+        const isMe = data.username === currentUsername;
+        const align = isMe ? 'flex-end' : 'flex-start';
+        const bg = isMe ? 'var(--primary)' : 'var(--surface-hover)';
+        const color = isMe ? '#fff' : 'var(--text)';
+        const adminBadge = data.is_admin ? '<span style="color: var(--primary); font-weight: bold;">(Admin)</span>' : '';
+
+        const msgHtml = `
+            <div style="display: flex; flex-direction: column; align-items: ${align};">
+                <span style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.2rem;">
+                    ${data.username} ${adminBadge} • ${data.time}
+                </span>
+                <div style="background: ${bg}; color: ${color}; padding: 0.8rem 1.2rem; border-radius: 12px; max-width: 75%; word-wrap: break-word;">
+                    ${data.content}
+                </div>
+            </div>
+        `;
+        chatBox.insertAdjacentHTML('beforeend', msgHtml);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+</script>
+{% endblock %}

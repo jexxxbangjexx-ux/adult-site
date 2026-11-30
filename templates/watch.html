@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ post.title }}</h2>
+    <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem;">
+        <span class="badge" style="background: var(--primary); color: white;">{{ post.category }}</span>
+        <span style="color: var(--text-muted); font-size: 0.9rem;">{{ post.views }} Dilihat</span>
+    </div>
+    
+    <div style="background: #000; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 1.5rem;">
+        <video controls style="width: 100%; display: block;">
+            <source src="{{ video_src }}" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- TOMBOL AKSI -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+        <form method="POST" action="/favorite/{{ post.id }}">
+            <button type="submit" class="btn" style="width: auto; padding: 0.8rem 1.5rem; background: {% if is_fav %}var(--primary){% else %}var(--surface){% endif %}; color: {% if is_fav %}#fff{% else %}var(--text){% endif %}; border: 1px solid var(--border);">
+                {% if is_fav %}❤️ Hapus dari Favorit{% else %}🤍 Tambah ke Favorit{% endif %}
+            </button>
+        </form>
+        
+        <button onclick="document.getElementById('report-modal').style.display='flex'" class="btn" style="width: auto; padding: 0.8rem 1.5rem; background: transparent; border: 1px solid #e74c3c; color: #e74c3c;">
+            🚩 Laporkan Video
+        </button>
+    </div>
+
+    <!-- MODAL LAPORAN -->
+    <div id="report-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="form-box" style="width: 90%; max-width: 400px;">
+            <h3 style="margin-bottom: 1rem;">Laporkan Video</h3>
+            <form method="POST" action="/report">
+                <input type="hidden" name="post_id" value="{{ post.id }}">
+                <div class="form-group">
+                    <select name="reason" class="form-control" required>
+                        <option value="">Pilih alasan...</option>
+                        <option value="Konten Tidak Pantas">Konten Tidak Pantas</option>
+                        <option value="Pelanggaran Hak Cipta">Pelanggaran Hak Cipta</option>
+                        <option value="Spam / Penipuan">Spam / Penipuan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" onclick="document.getElementById('report-modal').style.display='none'" class="btn" style="background: var(--surface); border: 1px solid var(--border);">Batal</button>
+                    <button type="submit" class="btn" style="background: #e74c3c;">Kirim Laporan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KOMENTAR & BALASAN -->
+    <div style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;">Komentar ({{ comments|length }})</h3>
+        <form method="POST" action="/comment/{{ post.id }}" style="margin-bottom: 2rem; display: flex; gap: 1rem;">
+            <input type="text" name="content" class="form-control" placeholder="Tulis komentar..." required style="flex: 1;">
+            <button type="submit" class="btn" style="width: auto; padding: 0 1.5rem;">Kirim</button>
+        </form>
+        
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% for c in comments %}
+            <div style="background: var(--surface); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border);">
+                <strong style="color: var(--primary);">{{ c.user.username }}</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.95rem;">{{ c.content }}</p>
+                
+                <!-- Form Balas -->
+                <form method="POST" action="/comment/{{ post.id }}" style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                    <input type="hidden" name="parent_id" value="{{ c.id }}">
+                    <input type="text" name="content" class="form-control" placeholder="Balas komentar..." required style="font-size: 0.85rem; padding: 0.5rem;">
+                    <button type="submit" class="btn" style="width: auto; padding: 0 1rem; font-size: 0.8rem;">Balas</button>
+                </form>
+
+                <!-- Tampilkan Balasan -->
+                {% for reply in c.replies %}
+                <div style="margin-left: 2rem; margin-top: 1rem; padding-left: 1rem; border-left: 2px solid var(--primary);">
+                    <strong style="color: var(--text-muted);">{{ reply.user.username }}</strong>
+                    <p style="font-size: 0.9rem;">{{ reply.content }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

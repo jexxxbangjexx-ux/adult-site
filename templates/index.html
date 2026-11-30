@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Koleksi<br><span>Eksklusif.</span></h1>
+        <p>Akses tanpa batas ke konten premium pilihan, kapan saja dan di mana saja.</p>
+        
+        <form method="GET" action="/" class="search-form">
+            <div class="search-input-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" name="q" value="{{ search_q }}" placeholder="Cari judul video...">
+            </div>
+            <button type="submit">Cari</button>
+        </form>
+
+        <div class="hero-badges">
+            <div class="h-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--primary)"><path d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-3zm-2 15l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg> Aman & Private</div>
+            <div class="h-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--primary)"><path d="M13 2.05v9.95h8L11 21.95v-9.95H3l10-9.95z"/></svg> Akses Cepat</div>
+            <div class="h-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--primary)"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg> Konten Premium</div>
+        </div>
+    </div>
+    <div class="hero-image">
+        <svg class="play-3d" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 10L90 80H10L50 10Z" fill="url(#paint0_linear)"/>
+            <defs>
+                <linearGradient id="paint0_linear" x1="50" y1="10" x2="50" y2="80" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FF1478"/>
+                    <stop offset="1" stop-color="#A020F0"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+</div>
+
+<!-- Kategori Filter -->
+<div class="category-pills" style="margin-bottom: 2rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <a href="/" class="btn-theme" style="{% if not current_cat %}background: var(--primary); color: #fff;{% endif %}">Semua</a>
+    {% for c in categories %}
+    <a href="/?kategori={{ c }}" class="btn-theme" style="{% if current_cat == c %}background: var(--primary); color: #fff;{% endif %}">{{ c }}</a>
+    {% endfor %}
+</div>
+
+<div class="grid">
+    {% for p in posts %}
+    <a href="/watch/{{ p.id }}" class="card">
+        <div class="card-img-wrapper">
+            <img src="{{ p.thumbnail_url or 'https://via.placeholder.com/400x250/100D16/FF1478?text=18%2B' }}" class="card-img">
+            <div class="play-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            {% if p.is_pinned %}
+            <div style="position: absolute; top: 10px; left: 10px; background: var(--primary); color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800; z-index: 2;">📌 PINNED</div>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="card-title">{{ p.title }}</div>
+            <div class="card-meta">
+                <span>{{ p.views }} Dilihat</span>
+                {% if p.is_premium %}<span class="badge" style="background: var(--secondary); color: white;">Premium</span>{% endif %}
+            </div>
+        </div>
+    </a>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+        </div>
+        <h2>Tidak ada video ditemukan.</h2>
+        <p>Coba cari dengan kata kunci lain atau kembali nanti.</p>
+        <a href="/" class="btn-empty">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            Kembali ke Beranda
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
