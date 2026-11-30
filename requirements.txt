@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-SocketIO
+eventlet
+Werkzeug
+requests
+psutil
+flask-limiter
+yt-dlp
+gunicorn
+beautifulsoup4
